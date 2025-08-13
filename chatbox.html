@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Futureville Agent Chat</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Header / Navigation Bar */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      background-color: #ffffff;
+      color: #333;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+
+    .header .logo {
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #007bff;
+      text-decoration: none;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .nav-buttons .nav-btn {
+      padding: 8px 15px;
+      border: 1px solid #cce5ff;
+      border-radius: 20px;
+      text-decoration: none;
+      color: #007bff;
+      background-color: #e7f3ff;
+      font-size: 0.9em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .nav-buttons .nav-btn:hover {
+      background-color: #007bff;
+      color: #fff;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .location {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9em;
+      color: #555;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .location:hover .location-details {
+      display: block;
+    }
+
+    .location-details {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 15px;
+      min-width: 200px;
+      margin-top: 10px;
+      z-index: 1000;
+    }
+
+    .location-details.active {
+      display: block;
+    }
+
+    .location-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 10px;
+      color: #333;
+      font-weight: bold;
+    }
+
+    .location-info {
+      color: #666;
+      font-size: 0.9em;
+      line-height: 1.4;
+    }
+
+    .refresh-location {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px;
+      border: none;
+      background: #f8f9fa;
+      color: #007bff;
+      border-radius: 4px;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.3s;
+    }
+
+    .refresh-location:hover {
+      background: #e9ecef;
+    }
+
+    .profile-icon {
+      font-size: 1.5em;
+      color: #007bff;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .profile-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 10px 0;
+      min-width: 200px;
+      margin-top: 10px;
+      z-index: 1000;
+    }
+
+    .profile-menu.active {
+      display: block;
+    }
+
+    .profile-menu-item {
+      padding: 10px 20px;
+      color: #333;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.3s;
+    }
+
+    .profile-menu-item:hover {
+      background-color: #f8f9fa;
+      color: #007bff;
+    }
+
+    .profile-menu-divider {
+      height: 1px;
+      background-color: #eee;
+      margin: 8px 0;
+    }
+
+    /* Background Styles */
+    .background-slides {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .background-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .background-slide.active {
+      opacity: 1;
+    }
+
+    /* Content overlay */
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      background: rgba(0, 0, 0, 0.6);
+      padding-top: 80px;
+    }
+    .chat-container {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      height: calc(90vh - 80px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .message {
+      margin: 1rem 0;
+      padding: 1rem 1.5rem;
+      border-radius: 15px;
+      max-width: 75%;
+      position: relative;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .user {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      align-self: flex-end;
+      text-align: right;
+      color: white;
+      margin-left: 25%;
+    }
+    .agent {
+      background: rgba(255, 255, 255, 0.95);
+      align-self: flex-start;
+      text-align: left;
+      color: #333;
+      margin-right: 25%;
+      border-left: 4px solid #007bff;
+    }
+    .chat-input {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 0 0 15px 15px;
+      padding: 1rem;
+    }
+
+    .input-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .chat-input input {
+      flex: 1;
+      padding: 1rem 1.5rem;
+      border: 1px solid #e1e1e1;
+      border-radius: 25px;
+      font-size: 1rem;
+      margin-right: 1rem;
+      transition: all 0.3s ease;
+      background: white;
+    }
+    .chat-input input:focus {
+      border-color: #007bff;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+    .chat-input button {
+      padding: 1rem 2rem;
+      background-color: #007bff;
+      border: none;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chat-input button:hover {
+      background-color: #0056b3;
+      transform: translateY(-1px);
+    }
+    .timestamp {
+      font-size: 0.8em;
+      color: #666;
+      margin-left: 8px;
+    }
+    
+    /* Media Upload Styles */
+    .media-upload {
+      position: relative;
+      margin-right: 10px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .media-upload-btn {
+      padding: 0.8rem 1.2rem;
+      background-color: #e7f3ff;
+      border: 2px solid #007bff;
+      color: #007bff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.9em;
+    }
+    
+    .media-upload-btn:hover {
+      background-color: #007bff;
+      color: white;
+      transform: translateY(-1px);
+    }
+    
+    .media-upload-btn i {
+      font-size: 1.2em;
+    }
+    
+    .media-upload input[type="file"] {
+      display: none;
+    }
+    
+    .media-upload-text {
+      margin-left: 8px;
+      font-size: 0.9em;
+      color: #666;
+    }
+    
+    .media-upload-area {
+      border: 2px dashed #cce5ff;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      margin: 10px 0;
+      background-color: #f8f9fa;
+      transition: all 0.3s ease;
+      display: none;
+    }
+    
+    .media-upload-area.drag-over {
+      border-color: #007bff;
+      background-color: #e7f3ff;
+    }
+    
+    .media-upload-area.active {
+      display: block;
+    }
+    
+    .media-preview {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .media-item {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .media-item img, .media-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .media-item .remove-media {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(0,0,0,0.5);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    
+    .media-item .remove-media:hover {
+      background: rgba(0,0,0,0.7);
+    }
+    
+    .message .media-attachment {
+      max-width: 200px;
+      max-height: 200px;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    
+    .message .media-attachment:hover {
+      transform: scale(1.05);
+    }
+
+    .media-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .media-item {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .media-item img,
+    .media-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media-item .remove-media {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      z-index: 2;
+    }
+
+    .media-item .remove-media:hover {
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    .media-upload {
+      position: relative;
+    }
+
+    .media-upload-btn {
+      padding: 0.8rem;
+      background-color: #e7f3ff;
+      border: none;
+      color: #007bff;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-upload-btn:hover {
+      background-color: #d0e7ff;
+      transform: translateY(-2px);
+    }
+
+    .media-upload input[type="file"] {
+      display: none;
+    }
+
+    .media-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0;
+      max-height: 120px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .typing {
+      background-color: #f0f0f0;
+      padding: 1rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .typing::after {
+      content: '';
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background: #007bff;
+      border-radius: 50%;
+      animation: typing 1s infinite;
+    }
+    @keyframes typing {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header/Navigation -->
+  <header class="header">
+    <a href="index.html" class="logo">City of Futureville</a>
+    <div class="nav-buttons">
+      <a href="index.html" class="nav-btn">
+        <i class="fa-solid fa-home"></i> Home
+      </a>
+      <a href="chatbox.html" class="nav-btn active">
+        <i class="fa-solid fa-comments"></i> Chat
+      </a>
+      <a href="complaints.html" class="nav-btn">
+        <i class="fa-solid fa-exclamation-circle"></i> Complaints
+      </a>
+      <a href="helpdesk.html" class="nav-btn">
+        <i class="fa-solid fa-question-circle"></i> Help Desk
+      </a>
+    </div>
+    <div class="header-right">
+      <div class="location" id="locationContainer">
+        <i class="fa-solid fa-location-crosshairs" id="locationIcon"></i>
+        <span id="locationText">Fetching Location...</span>
+        <div class="location-details" id="locationDetails">
+          <div class="location-header">
+            <i class="fa-solid fa-map-marker-alt"></i>
+            <span>Your Location</span>
+          </div>
+          <div class="location-info" id="locationInfo">
+            Loading...
+          </div>
+          <button class="refresh-location" onclick="refreshLocation()">
+            <i class="fa-solid fa-sync"></i> Refresh Location
+          </button>
+        </div>
+      </div>
+      <div class="profile-container" id="profileContainer">
+        <i class="fa-solid fa-user-circle profile-icon"></i>
+        <div class="profile-menu" id="profileMenu">
+          <a href="signin.html" class="profile-menu-item">
+            <i class="fa-solid fa-sign-in-alt"></i>
+            Sign In
+          </a>
+          <a href="signup.html" class="profile-menu-item">
+            <i class="fa-solid fa-user-plus"></i>
+            Sign Up
+          </a>
+          <div class="profile-menu-divider"></div>
+          <a href="helpdesk.html" class="profile-menu-item">
+            <i class="fa-solid fa-question-circle"></i>
+            Help & Support
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Background Slides -->
+  <div class="background-slides">
+    <div class="background-slide active" style="background-image: url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1920&q=80')"></div>
+    <div class="background-slide" style="background-image: url('https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=1920&q=80')"></div>
+    <div class="background-slide" style="background-image: url('https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=1920&q=80')"></div>
+    <div class="background-slide" style="background-image: url('https://images.unsplash.com/photo-1517581177682-a085bb7ffb15?w=1920&q=80')"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content-wrapper">
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages">
+        <div class="message agent">
+          🤖 <strong>Futureville Agent:</strong> Hello! I'm here to help you with City Services or report Code Violations.
+        </div>
+      </div>
+      <div class="chat-input">
+        <div class="input-container">
+          <div class="media-upload">
+            <button type="button" class="media-upload-btn" id="mediaUploadBtn" title="Attach files">
+              <i class="fas fa-paperclip"></i>
+            </button>
+            <input type="file" id="mediaInput" accept="image/*,video/*" multiple>
+          </div>
+          <input type="text" id="userInput" placeholder="Type your message here...">
+          <button id="sendBtn">
+            <i class="fas fa-paper-plane"></i>
+            Send
+          </button>
+        </div>
+        <div class="media-preview" id="mediaPreview"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+// Initialize the chat interface when the DOM is fully loaded
+// Location handling functions
+function updateLocation(position) {
+    const locationText = document.getElementById('locationText');
+    const locationInfo = document.getElementById('locationInfo');
+    
+    fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${position.coords.latitude}&longitude=${position.coords.longitude}&localityLanguage=en`)
+        .then(response => response.json())
+        .then(data => {
+            const city = data.city || data.locality || 'Unknown City';
+            const state = data.principalSubdivision || '';
+            locationText.textContent = city;
+            locationInfo.innerHTML = `
+                <p><strong>City:</strong> ${city}</p>
+                <p><strong>State:</strong> ${state}</p>
+                <p><strong>Country:</strong> ${data.countryName}</p>
+            `;
+        })
+        .catch(error => {
+            console.error('Error fetching location details:', error);
+            locationText.textContent = 'Location unavailable';
+            locationInfo.innerHTML = '<p>Could not fetch location details</p>';
+        });
+}
+
+function handleLocationError(error) {
+    const locationText = document.getElementById('locationText');
+    const locationInfo = document.getElementById('locationInfo');
+    
+    locationText.textContent = 'Location unavailable';
+    locationInfo.innerHTML = `<p>Error: ${error.message}</p>`;
+}
+
+function refreshLocation() {
+    const locationText = document.getElementById('locationText');
+    const locationInfo = document.getElementById('locationInfo');
+    
+    locationText.textContent = 'Fetching Location...';
+    locationInfo.innerHTML = 'Loading...';
+    
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(updateLocation, handleLocationError);
+    } else {
+        handleLocationError({ message: 'Geolocation is not supported by this browser.' });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize location
+    refreshLocation();
+    
+    // Add click handler for location container
+    const locationContainer = document.getElementById('locationContainer');
+    locationContainer.addEventListener('click', function() {
+        document.getElementById('locationDetails').classList.toggle('active');
+    });
+
+    // Profile menu functionality
+    const profileContainer = document.getElementById('profileContainer');
+    const profileMenu = document.getElementById('profileMenu');
+    
+    profileContainer.addEventListener('click', function(e) {
+        e.stopPropagation();
+        profileMenu.classList.toggle('active');
+    });
+
+    // Close profile menu when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!profileContainer.contains(e.target)) {
+            profileMenu.classList.remove('active');
+        }
+    });
+
+    // Initialize all DOM elements
+    const els = {
+        slides: document.querySelectorAll('.background-slide'),
+        chatMessages: document.querySelector('.chat-messages'),
+        userInput: document.getElementById('userInput'),
+        sendBtn: document.getElementById('sendBtn'),
+        mediaPreview: document.getElementById('mediaPreview'),
+        mediaUploadBtn: document.querySelector('.media-upload-btn'),
+        chatContainer: document.querySelector('.chat-container'),
+        mediaUploadArea: document.querySelector('.media-upload-area')
+    };
+    
+    // Initialize state
+    let currentSlide = 0;
+    let uploadedMedia = [];
+    let chatHistory = [];
+    let lastReferenceNumber = {};
+    let isComplaintMode = false;
+
+    // Hide media upload button by default
+    document.addEventListener('DOMContentLoaded', () => {
+        const mediaUploadBtn = document.querySelector('.media-upload-btn');
+        if (mediaUploadBtn) {
+            mediaUploadBtn.style.display = 'none';
+        }
+    });
+
+    // Helper functions for reference numbers
+    function generateReferenceNumber(type) {
+        // Initialize counter if not exists
+        const typeKey = type.toLowerCase();
+        if (!lastReferenceNumber[typeKey]) {
+            lastReferenceNumber[typeKey] = 0;
+        }
+        lastReferenceNumber[typeKey]++;
+        
+        const sequence = String(lastReferenceNumber[typeKey]).padStart(4, '0');
+        const year = '25'; // Fixed for 2025
+        
+        // Get the complaint/permit code and case type
+        let code, caseType;
+        
+        // Special handling for Garage Sales and Tree Removal
+        if (type.toUpperCase().includes('GAR') || type.toLowerCase().includes('garage')) {
+            code = 'GSL';  // Garage Sale
+            caseType = 'PT';
+        } else if (type.toUpperCase().includes('TRE') || type.toLowerCase().includes('tree')) {
+            code = 'TRE';  // Tree Removal
+            caseType = 'PC'; // Changed to Public Complaint
+        } else if (type.toUpperCase().startsWith('CC-')) {
+            caseType = 'PC'; // For complaints (in caps)
+            switch(type.toUpperCase()) {
+                case 'CC-HWG': case 'HWG': code = 'HWG'; break; // High Weeds/Grass
+                case 'CC-JNK': case 'JNK': code = 'JNK'; break; // Junk Vehicles
+                case 'CC-CON': case 'CON': code = 'CON'; break; // Construction
+                case 'CC-NSE': case 'NSE': code = 'NSE'; break; // Noise
+                case 'CC-SUB': case 'SUB': code = 'SUB'; break; // Substandard Housing
+                case 'CC-DMP': case 'DMP': code = 'DMP'; break; // Dumping
+                case 'CC-SGN': case 'SGN': code = 'SGN'; break; // Signage
+                default: code = 'GEN'; break;
+            }
+        } else if (type.startsWith('PMT-')) {
+            caseType = 'PT'; // For permits (in caps)
+            switch(type.toUpperCase()) {
+                case 'PMT-FNC': code = 'FNC'; break; // Fence Permit
+                case 'PMT-SPE': code = 'SPE'; break; // Special Event
+                case 'PMT-HOM': code = 'HOM'; break; // Home Improvement
+                case 'PMT-PLM': code = 'PLM'; break; // Plumbing
+                case 'PMT-ELE': code = 'ELE'; break; // Electrical
+                default: code = 'GEN'; break;
+            }
+        } else {
+            // Default case
+            code = type.toUpperCase().includes('PERMIT') ? 'PMT' : 'CMP'; // CMP for general complaints
+            caseType = type.toUpperCase().includes('PERMIT') ? 'PT' : 'PC';
+        }
+        
+        // Format: 25-CODE-N-CASE-0000 (example: 25-HWG-N-PC-0001)
+        return `${year}-${code.toUpperCase()}-N-${caseType.toUpperCase()}-${sequence}`;
+    }
+
+    // Background slideshow functionality
+    function nextSlide() {
+        els.slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % els.slides.length;
+        els.slides[currentSlide].classList.add('active');
+    }
+
+    // Start slideshow
+    els.slides[0].classList.add('active');
+    const slideInterval = setInterval(nextSlide, 5000);
+
+    // File handling functions
+    function handleMediaUpload(files) {
+        Array.from(files).forEach(file => {
+            if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Add to uploaded media array
+                    uploadedMedia.push({
+                        type: file.type,
+                        data: e.target.result
+                    });
+                    
+                    // Create preview
+                    const mediaItem = document.createElement('div');
+                    mediaItem.className = 'media-item';
+                    
+                    // Create media element
+                    const mediaEl = file.type.startsWith('image/') 
+                        ? document.createElement('img')
+                        : document.createElement('video');
+                    
+                    mediaEl.src = e.target.result;
+                    if (file.type.startsWith('video/')) {
+                        mediaEl.controls = true;
+                    }
+                    mediaItem.appendChild(mediaEl);
+                    
+                    // Add remove button
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'remove-media';
+                    removeBtn.innerHTML = '×';
+                    removeBtn.onclick = () => {
+                        const index = uploadedMedia.findIndex(m => m.data === e.target.result);
+                        if (index > -1) {
+                            uploadedMedia.splice(index, 1);
+                        }
+                        mediaItem.remove();
+                    };
+                    
+                    mediaItem.appendChild(removeBtn);
+                    els.mediaPreview.appendChild(mediaItem);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Set up media upload input
+    const mediaInput = document.createElement('input');
+    mediaInput.type = 'file';
+    mediaInput.multiple = true;
+    mediaInput.accept = 'image/*,video/*';
+    mediaInput.style.display = 'none';
+    els.mediaUploadBtn.parentElement.appendChild(mediaInput);
+
+    // Add event listeners for media upload
+    els.mediaUploadBtn.addEventListener('click', () => mediaInput.click());
+    mediaInput.addEventListener('change', e => handleMediaUpload(e.target.files));
+
+    // Handle drag and drop
+    els.chatContainer.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        els.chatContainer.style.border = '2px dashed #007bff';
+    });
+
+    els.chatContainer.addEventListener('dragleave', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        els.chatContainer.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+    });
+
+    els.chatContainer.addEventListener('drop', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        els.chatContainer.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+        handleMediaUpload(e.dataTransfer.files);
+    });
+
+    // Message handling
+    function appendMessage(text, sender, media = []) {
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('message', sender);
+        
+        // Add timestamp and header
+        const timestamp = new Date().toLocaleTimeString();
+        const header = sender === 'agent' 
+            ? `🏛️ <strong>Futureville Agent</strong> <span class="timestamp">${timestamp}</span><br>`
+            : `👤 <strong>You</strong> <span class="timestamp">${timestamp}</span><br>`;
+        
+        // Store message in chat history
+        chatHistory.push({
+            sender: sender,
+            text: text,
+            timestamp: timestamp
+        });
+        
+        msgDiv.innerHTML = header + text;
+        
+        // Add media attachments
+        if (media.length > 0) {
+            const mediaContainer = document.createElement('div');
+            mediaContainer.className = 'media-container';
+            
+            media.forEach(item => {
+                const isImage = item.type.startsWith('image/');
+                const mediaEl = document.createElement(isImage ? 'img' : 'video');
+                mediaEl.src = item.data;
+                mediaEl.className = 'media-attachment';
+                if (!isImage) mediaEl.controls = true;
+                mediaContainer.appendChild(mediaEl);
+            });
+            
+            msgDiv.appendChild(mediaContainer);
+        }
+        
+        // Add animation for agent messages
+        if (sender === 'agent') {
+            msgDiv.style.opacity = '0';
+            msgDiv.style.transform = 'translateY(20px)';
+        }
+        
+        els.chatMessages.appendChild(msgDiv);
+        els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+        
+        // Animate agent messages
+        if (sender === 'agent') {
+            setTimeout(() => {
+                msgDiv.style.transition = 'all 0.3s ease';
+                msgDiv.style.opacity = '1';
+                msgDiv.style.transform = 'translateY(0)';
+            }, 100);
+        }
+        
+        // Clear uploaded media after sending
+        if (sender === 'user') {
+            uploadedMedia = [];
+            els.mediaPreview.innerHTML = '';
+        }
+    }
+
+    async function promptForMedia(complaintType) {
+        const mediaPrompt = document.createElement('div');
+        mediaPrompt.classList.add('message', 'agent', 'media-prompt');
+        mediaPrompt.innerHTML = `
+            <div class="media-upload-prompt">
+                <p>Would you like to upload any photos or videos related to your ${complaintType} complaint? (Optional)</p>
+                <button class="yes-upload">Yes, Upload Media</button>
+                <button class="no-upload">No, Continue without Media</button>
+            </div>
+        `;
+        els.chatMessages.appendChild(mediaPrompt);
+        els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+
+        return new Promise((resolve) => {
+            const yesBtn = mediaPrompt.querySelector('.yes-upload');
+            const noBtn = mediaPrompt.querySelector('.no-upload');
+
+            yesBtn.addEventListener('click', () => {
+                mediaInput.click();
+                resolve(true);
+            });
+
+            noBtn.addEventListener('click', () => {
+                mediaPrompt.remove();
+                resolve(false);
+            });
+        });
+    }
+
+    async function analyzeMedia(media) {
+        // Simulate media analysis
+        const types = {
+            'image/jpeg': 'photograph',
+            'image/png': 'photograph',
+            'video/mp4': 'video recording',
+            'video/quicktime': 'video recording'
+        };
+
+        return media.map(item => ({
+            type: types[item.type] || 'file',
+            description: `${types[item.type] || 'file'} showing evidence of reported issue`,
+            timestamp: new Date().toISOString()
+        }));
+    }
+
+    async function sendMessage() {
+        const message = els.userInput.value.trim();
+        if (!message && uploadedMedia.length === 0) return;
+
+        try {
+            // Check if this is starting a complaint
+            const isStartingComplaint = /report|complain|violation|issue/i.test(message.toLowerCase());
+            
+            // Show user message
+            appendMessage(message, 'user', uploadedMedia);
+            els.userInput.value = '';
+            
+            // Update complaint mode
+            isComplaintMode = isStartingComplaint;
+            
+            // Show typing indicator
+            const typingIndicator = document.createElement('div');
+            typingIndicator.classList.add('message', 'agent', 'typing');
+            typingIndicator.textContent = 'Typing...';
+            els.chatMessages.appendChild(typingIndicator);
+
+            // Prepare chat context
+            const messageContext = chatHistory.slice(-4).map(msg => ({
+                role: msg.sender === 'user' ? 'user' : 'assistant',
+                content: msg.text
+            }));
+
+            // Make API call to OpenAI
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer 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'
+                },
+                body: JSON.stringify({
+                    model: "gpt-3.5-turbo",
+                    messages: [
+                        {
+                            role: "system",
+                            content: `You are a City of Futureville Municipal Assistant, trained to handle code compliance issues and permit requests. Follow these guidelines:
+
+1. Reference Numbers Format: 25-code-n-case-0000
+- Complaints use case 'pc', e.g., 25-hwg-n-pc-0001 for high weeds/grass
+- Permits use case 'pt', e.g., 25-fnc-n-pt-0001 for fence permits
+
+2. Types:
+Code Compliance:
+- HWG: High Weeds/Grass
+- JNK: Junk Vehicles
+- CON: Construction
+- NSE: Noise
+- SUB: Substandard Housing
+- DMP: Dumping
+- SGN: Signage
+
+Permits:
+- FNC: Fence
+- GAR: Garage Sale
+- SPE: Special Event
+- HOM: Home Improvement
+- TRE: Tree Removal
+
+3. Always:
+- Ask if they want to remain anonymous for complaints
+- Collect specific addresses
+- Generate appropriate reference numbers
+- Be professional and courteous
+- Confirm details before proceeding
+- Offer to help with anything else
+
+4. Never:
+- Share personal information of complainants
+- Make assumptions without verification
+- Promise specific outcomes
+- Share contact information of other citizens`
+                        },
+                        ...messageContext,
+                        {
+                            role: "user",
+                            content: message
+                        }
+                    ],
+                    temperature: 0.7,
+                    max_tokens: 500
+                })
+            });
+
+            const data = await response.json();
+            els.chatMessages.removeChild(typingIndicator);
+            
+            if (data.choices && data.choices[0]) {
+                const agentResponse = data.choices[0].message.content;
+                
+                // Check if this is a complaint (not permit) description completion
+                const isComplaintComplete = /reference number|has been (logged|filed)|complaint (recorded|filed)/i.test(agentResponse);
+                const isPermitRelated = /PMT-|permit|application|license/i.test(agentResponse);
+                const complaintType = agentResponse.match(/regarding ([^\.]+?) (?:complaint|violation|issue)/i)?.[1] ||
+                                    agentResponse.match(/complaint about ([^\.]+?) has been/i)?.[1];
+                
+                // Only show media upload for complaints (CC- reference numbers) and not permits
+                if (isComplaintComplete && !isPermitRelated && !uploadedMedia.length) {
+                    // If complaint description is complete and no media uploaded yet, prompt for media
+                    appendMessage(agentResponse, 'agent');
+                    const willUpload = await promptForMedia(complaintType || 'this');
+                    
+                    if (willUpload) {
+                        // Wait for media upload completion
+                        await new Promise(resolve => {
+                            const checkUploads = setInterval(() => {
+                                if (uploadedMedia.length > 0) {
+                                    clearInterval(checkUploads);
+                                    resolve();
+                                }
+                            }, 500);
+                            
+                            // Timeout after 2 minutes
+                            setTimeout(() => {
+                                clearInterval(checkUploads);
+                                resolve();
+                            }, 120000);
+                        });
+                        
+                        if (uploadedMedia.length > 0) {
+                            // Analyze uploaded media
+                            const analysis = await analyzeMedia(uploadedMedia);
+                            
+                            // Confirm media upload and analysis with follow-up information
+                            const mediaConfirmation = `
+                                ✅ OK! I've successfully received and processed your uploaded media:
+                                ${analysis.map(item => `- ${item.type} - ${item.description}`).join('\n')}
+                                
+                                Your media has been attached to your complaint record. Our technical team or city agent will review your case and may contact you for additional information if needed during the investigation and resolution process.
+
+                                You can always check the status of your complaint using your reference number. Is there anything else you need assistance with?
+                            `;
+                            appendMessage(mediaConfirmation, 'agent');
+                        }
+                    }
+                } else {
+                    appendMessage(agentResponse, 'agent');
+                }
+            } else {
+                throw new Error('Invalid response from API');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            if (typingIndicator && typingIndicator.parentNode) {
+                els.chatMessages.removeChild(typingIndicator);
+            }
+            appendMessage('I apologize, but I am having trouble connecting. Please try again.', 'agent');
+        }
+    }
+
+    // Add event listeners for sending messages
+    els.sendBtn.addEventListener('click', sendMessage);
+    els.userInput.addEventListener('keypress', e => {
+        if (e.key === 'Enter') sendMessage();
+    });
+});
+  </script>
+
+</body>
+</html>
